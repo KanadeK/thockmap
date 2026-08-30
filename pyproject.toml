@@ -1,0 +1,66 @@
+[build-system]
+requires = ["uv_build>=0.11.20,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "thockmap"
+version = "0.1.0"
+description = "Map controlled keyboard recordings into per-key acoustic consistency heatmaps."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "KanadeK" }]
+keywords = ["mechanical-keyboard", "audio-analysis", "acoustics", "heatmap", "keyboard"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/KanadeK/thockmap"
+Issues = "https://github.com/KanadeK/thockmap/issues"
+
+[project.scripts]
+thockmap = "thockmap:main"
+
+[dependency-groups]
+dev = [
+  "build>=1.3.0,<2",
+  "mypy>=1.18.2,<2",
+  "pytest>=8.4.2,<9",
+  "pytest-cov>=7.0.0,<8",
+  "ruff>=0.13.2,<1",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/thockmap"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers -p no:cacheprovider"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["thockmap"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

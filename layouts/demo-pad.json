@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "ThockMap demo pad",
+  "capture_order": [
+    "k01", "k02", "k03", "k04",
+    "k05", "k06", "k07", "k08",
+    "k09", "k10", "k11", "k12"
+  ],
+  "keys": [
+    {"id": "k01", "label": "1", "x": 0, "y": 0, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k02", "label": "2", "x": 1, "y": 0, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k03", "label": "3", "x": 2, "y": 0, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k04", "label": "4", "x": 3, "y": 0, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k05", "label": "Q", "x": 0, "y": 1, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k06", "label": "W", "x": 1, "y": 1, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k07", "label": "E", "x": 2, "y": 1, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k08", "label": "R", "x": 3, "y": 1, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k09", "label": "A", "x": 0, "y": 2, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k10", "label": "S", "x": 1, "y": 2, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k11", "label": "D", "x": 2, "y": 2, "w": 1, "h": 1, "group": "standard"},
+    {"id": "k12", "label": "F", "x": 3, "y": 2, "w": 1, "h": 1, "group": "standard"}
+  ]
+}
+

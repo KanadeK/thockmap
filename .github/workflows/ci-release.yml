@@ -1,0 +1,87 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thockmap-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-gate:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.14"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.11.28"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install Python
+        run: uv python install ${{ matrix.python-version }}
+      - name: Run release gate
+        shell: pwsh
+        run: ./scripts/check.ps1 -Python ${{ matrix.python-version }}
+      - name: Upload verified packages
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: thockmap-packages-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.11.28"
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Run release gate
+        shell: pwsh
+        run: ./scripts/check.ps1 -Python 3.11
+      - name: Build release demo
+        run: |
+          uv run --python 3.11 python examples/generate_demo.py --output release-demo
+          uv run --python 3.11 thockmap analyze release-demo/baseline.wav --layout release-demo/layout.json --output release-demo/baseline-report
+          uv run --python 3.11 thockmap analyze release-demo/candidate.wav --layout release-demo/layout.json --output release-demo/candidate-report
+          uv run --python 3.11 thockmap compare release-demo/baseline-report/report.json release-demo/candidate-report/report.json --output release-demo/comparison-report
+          python -m zipfile -c "dist/thockmap-${GITHUB_REF_NAME}-demo.zip" release-demo
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          dist/*.whl dist/*.tar.gz "dist/thockmap-${GITHUB_REF_NAME}-demo.zip"
+          --verify-tag --generate-notes --title "ThockMap $GITHUB_REF_NAME"

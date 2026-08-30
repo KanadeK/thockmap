@@ -1,0 +1,13 @@
+__pycache__/
+.coverage
+.check-output/
+.mypy_cache/
+.pytest-tmp/
+.pytest_cache/
+.ruff_cache/
+.uv-cache/
+.venv/
+*.egg-info/
+build/
+dist/
+demo-output/
